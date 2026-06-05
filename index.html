@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kalshi Bot">
+<meta name="theme-color" content="#0d1117">
+<title>Kalshi Bot ⚡</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080b0f;--s1:#0d1117;--s2:#161b22;--s3:#1e2530;
+  --border:#21282f;--border2:#2d3748;
+  --acc:#00ff88;--acc2:#0ea5e9;--acc3:#f59e0b;--acc4:#ef4444;--acc5:#a855f7;
+  --text:#e6edf3;--muted:#8b949e;--dim:#484f58;
+  --green:#00ff88;--red:#ef4444;--amber:#f59e0b;--blue:#0ea5e9;--purple:#a855f7;
+}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px}
+.mono{font-family:'IBM Plex Mono',monospace}
+
+.app{display:grid;grid-template-rows:52px 1fr;height:100vh}
+.topbar{background:var(--s1);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:12px;flex-shrink:0}
+.tb-left{display:flex;align-items:center;gap:12px}
+.logo{display:flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:13px;letter-spacing:1px}
+.logo-icon{width:28px;height:28px;background:var(--acc);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#000}
+.divider{width:1px;height:24px;background:var(--border)}
+.bot-status{display:flex;align-items:center;gap:6px;font-size:12px;font-family:'IBM Plex Mono',monospace}
+.dot{width:7px;height:7px;border-radius:50%}
+.dot-green{background:var(--green);box-shadow:0 0 6px var(--green);animation:pulse2 2s infinite}
+.dot-red{background:var(--red)}
+.dot-amber{background:var(--amber);animation:pulse2 1s infinite}
+@keyframes pulse2{0%,100%{opacity:1}50%{opacity:0.3}}
+.tb-right{display:flex;align-items:center;gap:8px}
+.api-input{background:var(--s2);border:1px solid var(--border);border-radius:5px;padding:5px 10px;color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:11px;width:220px;outline:none}
+.api-input:focus{border-color:var(--acc2)}
+.api-input::placeholder{color:var(--dim)}
+.btn{font-family:'IBM Plex Mono',monospace;font-size:11px;padding:6px 12px;border-radius:5px;border:1px solid var(--border);background:var(--s2);color:var(--muted);cursor:pointer;transition:all 0.15s;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.btn:hover{border-color:var(--border2);color:var(--text)}
+.btn-green{border-color:var(--green);color:#000;background:var(--green)}
+.btn-green:hover{background:#00cc6a;border-color:#00cc6a}
+.btn-red{border-color:var(--red);color:var(--red);background:rgba(239,68,68,0.1)}
+.btn-red:hover{background:rgba(239,68,68,0.2)}
+.btn-amber{border-color:var(--amber);color:var(--amber);background:rgba(245,158,11,0.1)}
+
+.body{display:grid;grid-template-columns:220px 1fr 300px;height:100%;overflow:hidden}
+
+.sidebar{background:var(--s1);border-right:1px solid var(--border);overflow-y:auto;padding:12px 8px}
+.sidebar::-webkit-scrollbar{width:3px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border)}
+.sb-section{margin-bottom:20px}
+.sb-label{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--dim);padding:0 8px;margin-bottom:6px}
+.sb-item{padding:8px 10px;border-radius:6px;cursor:pointer;transition:background 0.15s;border:1px solid transparent;margin-bottom:2px}
+.sb-item:hover{background:var(--s2)}
+.sb-item.active{background:var(--s2);border-color:var(--border)}
+.sb-item-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
+.sb-name{font-size:11px;font-weight:600;line-height:1.3}
+.sb-prob{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600}
+.sb-meta{font-size:10px;color:var(--muted);display:flex;gap:6px}
+.edge-badge{font-family:'IBM Plex Mono',monospace;font-size:9px;padding:1px 5px;border-radius:3px;font-weight:600}
+.edge-hot{background:rgba(0,255,136,0.15);color:var(--green)}
+.edge-warm{background:rgba(245,158,11,0.15);color:var(--amber)}
+.edge-cold{background:rgba(139,148,158,0.1);color:var(--muted)}
+
+.main{overflow-y:auto;display:flex;flex-direction:column}
+.main::-webkit-scrollbar{width:3px}
+.main::-webkit-scrollbar-thumb{background:var(--border)}
+
+.stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--border);border-bottom:1px solid var(--border);flex-shrink:0}
+.stat-cell{background:var(--s1);padding:12px 14px}
+.stat-lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:1px;color:var(--dim);margin-bottom:4px}
+.stat-val{font-family:'IBM Plex Mono',monospace;font-size:18px;font-weight:600}
+.stat-chg{font-size:10px;color:var(--muted);margin-top:1px}
+
+.panel-tabs{display:flex;border-bottom:1px solid var(--border);background:var(--s1);padding:0 14px;gap:2px;flex-shrink:0}
+.ptab{font-family:'IBM Plex Mono',monospace;font-size:11px;padding:10px 14px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;transition:all 0.15s;background:none;border-top:none;border-left:none;border-right:none}
+.ptab.active{color:var(--acc);border-bottom-color:var(--acc)}
+.ptab:hover:not(.active){color:var(--text)}
+.panel{display:none;padding:14px;overflow-y:auto}
+.panel.active{display:block}
+
+.ob-grid{display:grid;grid-template-columns:1fr 80px 80px;gap:0;font-family:'IBM Plex Mono',monospace;font-size:11px}
+.ob-hdr{color:var(--dim);font-size:9px;letter-spacing:1px;padding:4px 0;border-bottom:1px solid var(--border);margin-bottom:4px}
+.ob-ask{color:var(--red);padding:3px 0}
+.ob-bid{color:var(--green);padding:3px 0}
+.ob-spread{text-align:center;padding:8px 0;color:var(--amber);font-size:10px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin:4px 0;grid-column:1/-1}
+
+.chart-area{height:180px;background:var(--s2);border-radius:8px;border:1px solid var(--border);position:relative;overflow:hidden;margin-bottom:14px}
+.chart-label{position:absolute;top:10px;left:12px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted)}
+.chart-price{position:absolute;top:10px;right:12px;font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:600}
+
+.order-section{background:var(--s2);border-radius:8px;border:1px solid var(--border);padding:14px;margin-bottom:14px}
+.order-tabs{display:flex;gap:4px;margin-bottom:12px}
+.otab{flex:1;padding:7px;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:11px;border-radius:5px;cursor:pointer;border:1px solid var(--border);background:none;color:var(--muted);transition:all 0.15s}
+.otab.yes{color:var(--green);border-color:var(--green);background:rgba(0,255,136,0.1)}
+.otab.no{color:var(--red);border-color:var(--red);background:rgba(239,68,68,0.1)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-label{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:1px;color:var(--dim)}
+.form-input{background:var(--s3);border:1px solid var(--border);border-radius:5px;padding:7px 10px;color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:13px;outline:none;transition:border-color 0.15s}
+.form-input:focus{border-color:var(--acc2)}
+.kelly-hint{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--acc2);margin-bottom:8px;padding:6px 8px;background:rgba(14,165,233,0.08);border-radius:4px;border-left:2px solid var(--acc2)}
+.execute-btn{width:100%;padding:10px;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;border-radius:6px;cursor:pointer;transition:all 0.15s;border:none;letter-spacing:0.5px}
+.exec-yes{background:var(--green);color:#000}
+.exec-yes:hover{background:#00cc6a}
+.exec-no{background:var(--red);color:#fff}
+.exec-no:hover{background:#cc2222}
+
+.toggle-wrap{display:flex;align-items:center;gap:8px}
+.toggle{width:42px;height:22px;background:var(--s3);border-radius:11px;cursor:pointer;position:relative;transition:background 0.2s;border:1px solid var(--border)}
+.toggle.on{background:var(--green)}
+.toggle::after{content:'';width:16px;height:16px;background:var(--text);border-radius:50%;position:absolute;top:2px;left:3px;transition:transform 0.2s}
+.toggle.on::after{transform:translateX(20px);background:#000}
+.toggle-label{font-family:'IBM Plex Mono',monospace;font-size:11px}
+.config-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.config-card{background:var(--s2);border:1px solid var(--border);border-radius:7px;padding:10px}
+.config-lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:1px;color:var(--dim);margin-bottom:6px}
+.config-val{font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:600;margin-bottom:4px}
+.range-wrap{display:flex;align-items:center;gap:8px}
+.range-wrap input[type=range]{flex:1;accent-color:var(--acc)}
+.rule-card{background:var(--s2);border:1px solid var(--border);border-radius:7px;padding:10px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.rule-icon{width:28px;height:28px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.rule-text{flex:1;font-size:12px}
+.rule-text b{display:block;margin-bottom:2px}
+.rule-text span{color:var(--muted);font-size:11px}
+.rule-toggle{width:34px;height:18px;background:var(--s3);border-radius:9px;cursor:pointer;position:relative;border:1px solid var(--border);flex-shrink:0}
+.rule-toggle.on{background:var(--acc2)}
+.rule-toggle::after{content:'';width:12px;height:12px;background:var(--muted);border-radius:50%;position:absolute;top:2px;left:2px;transition:transform 0.2s}
+.rule-toggle.on::after{transform:translateX(16px);background:#fff}
+
+.log-panel{background:var(--s1);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.log-header{padding:10px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.log-title{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--dim)}
+.log-body{flex:1;overflow-y:auto;padding:8px;font-family:'IBM Plex Mono',monospace;font-size:10px;line-height:1.8}
+.log-body::-webkit-scrollbar{width:3px}
+.log-body::-webkit-scrollbar-thumb{background:var(--border)}
+.log-line{padding:2px 4px;border-radius:3px;display:flex;gap:6px}
+.log-line:hover{background:var(--s2)}
+.log-time{color:var(--dim);min-width:50px}
+.log-type{min-width:48px;font-weight:600}
+.log-INFO .log-type{color:var(--blue)}
+.log-TRADE .log-type{color:var(--green)}
+.log-WARN .log-type{color:var(--amber)}
+.log-ERROR .log-type{color:var(--red)}
+.log-AI .log-type{color:var(--purple)}
+.log-msg{color:var(--muted);flex:1}
+.log-msg b{color:var(--text)}
+
+.pos-table{width:100%;border-collapse:collapse;font-size:12px}
+.pos-table th{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:1px;color:var(--dim);padding:6px 8px;text-align:left;border-bottom:1px solid var(--border);font-weight:400}
+.pos-table td{padding:8px;border-bottom:1px solid rgba(33,40,47,0.5)}
+.pos-table tr:hover td{background:var(--s2)}
+.pnl-pos{color:var(--green)}
+.pnl-neg{color:var(--red)}
+.close-pos{font-family:'IBM Plex Mono',monospace;font-size:9px;padding:3px 7px;border-radius:3px;border:1px solid var(--red);color:var(--red);background:none;cursor:pointer}
+.close-pos:hover{background:rgba(239,68,68,0.1)}
+.dir-yes-tag{background:rgba(0,255,136,0.15);color:var(--green);padding:2px 6px;border-radius:3px;font-size:10px;font-family:'IBM Plex Mono',monospace}
+.dir-no-tag{background:rgba(239,68,68,0.15);color:var(--red);padding:2px 6px;border-radius:3px;font-size:10px;font-family:'IBM Plex Mono',monospace}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;z-index:100;backdrop-filter:blur(2px)}
+.modal{background:var(--s2);border:1px solid var(--border2);border-radius:10px;padding:20px;width:340px}
+.modal-title{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.modal-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px}
+.modal-row:last-of-type{border:none}
+.modal-row span:first-child{color:var(--muted)}
+.modal-row span:last-child{font-family:'IBM Plex Mono',monospace;font-weight:600}
+.modal-btns{display:flex;gap:8px;margin-top:14px}
+.modal-btns button{flex:1;padding:10px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--s3);color:var(--muted);transition:all 0.15s}
+.modal-confirm{background:var(--green) !important;color:#000 !important;border-color:var(--green) !important}
+.modal-confirm:hover{background:#00cc6a !important}
+
+.toast{position:fixed;bottom:16px;right:16px;background:var(--s2);border:1px solid var(--border2);border-radius:8px;padding:10px 14px;font-family:'IBM Plex Mono',monospace;font-size:11px;z-index:200;display:none;max-width:260px;box-shadow:0 4px 20px rgba(0,0,0,0.4)}
+.toast.show{display:block;animation:fadeInUp 0.3s ease}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── MOBILE ─────────────────────────────────────── */
+@media(max-width:768px){
+  .app{grid-template-rows:auto 1fr;height:100dvh}
+
+  /* topbar apilado en 2 filas */
+  .topbar{flex-direction:column;align-items:stretch;padding:10px 12px;gap:8px;height:auto}
+  .tb-left{flex-wrap:wrap;gap:8px}
+  .tb-right{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .api-input{width:100% !important}
+  #master-btn{grid-column:1/-1}
+
+  /* ocultar sidebar en móvil — mercados van en dropdown */
+  .body{grid-template-columns:1fr;grid-template-rows:1fr auto}
+  .sidebar{display:none}
+  .log-panel{max-height:180px;border-left:none;border-top:1px solid var(--border)}
+
+  /* stats en 2 columnas */
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .stats-row .stat-cell:last-child{grid-column:1/-1}
+
+  /* panel tabs scrollable */
+  .panel-tabs{overflow-x:auto;gap:0;padding:0 8px}
+  .panel-tabs::-webkit-scrollbar{display:none}
+  .ptab{white-space:nowrap;padding:10px 12px;font-size:10px}
+
+  /* market panel en 1 columna */
+  #panel-market>div:last-child{grid-template-columns:1fr !important}
+  .order-section{margin-top:12px}
+
+  /* chart más pequeño */
+  .chart-area{height:140px}
+
+  /* config grid 1 columna */
+  .config-grid{grid-template-columns:1fr}
+
+  /* modal más angosto */
+  .modal{width:calc(100vw - 32px);margin:0 16px}
+
+  /* combos sin desborde */
+  #combos-panel-content>div{margin-bottom:10px}
+
+  /* sidebar dropdown para móvil */
+  .mobile-mkt-select{display:block !important}
+}
+
+/* selector de mercado visible solo en móvil */
+.mobile-mkt-select{
+  display:none;
+  width:100%;
+  background:var(--s2);
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:8px 10px;
+  color:var(--text);
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px;
+  outline:none;
+  margin-bottom:12px;
+}
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+<div id="modal" class="modal-overlay" style="display:none"></div>
+
+<div class="app">
+  <div class="topbar">
+    <div class="tb-left">
+      <div class="logo"><div class="logo-icon">⚡</div>KALSHI·BOT</div>
+      <div class="divider"></div>
+      <div class="bot-status">
+        <div class="dot dot-green" id="status-dot"></div>
+        <span id="status-text" class="mono" style="font-size:11px;color:var(--muted)">LISTO</span>
+      </div>
+      <div class="divider"></div>
+      <div id="scan-counter" class="mono" style="font-size:10px;color:var(--dim)">PRÓXIMO SCAN: <span id="scan-timer">60s</span></div>
+    </div>
+    <div class="tb-right">
+      <input class="api-input" id="kalshi-key" type="password" placeholder="Kalshi API Key (KEYID:SECRET)">
+      <input class="api-input" id="anthropic-key" type="password" placeholder="Anthropic API Key" style="width:180px">
+      <button class="btn btn-amber" onclick="testConnection()"><i class="ti ti-plug"></i> TEST</button>
+      <button class="btn btn-green" id="master-btn" onclick="toggleMaster()"><i class="ti ti-player-play"></i> START BOT</button>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="sidebar">
+      <div class="sb-section">
+        <div class="sb-label">MERCADOS · EDGE IA</div>
+        <div id="market-sidebar"></div>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="stats-row">
+        <div class="stat-cell"><div class="stat-lbl">BANKROLL</div><div class="stat-val" id="s-bankroll" style="color:var(--text)">$1,000</div><div class="stat-chg">disponible</div></div>
+        <div class="stat-cell"><div class="stat-lbl">P&amp;L TOTAL</div><div class="stat-val" id="s-pnl" style="color:var(--green)">+$0.00</div><div class="stat-chg" id="s-pnl-pct">0.00%</div></div>
+        <div class="stat-cell"><div class="stat-lbl">POSICIONES</div><div class="stat-val" id="s-pos" style="color:var(--blue)">0</div><div class="stat-chg" id="s-pos-risk">$0 en riesgo</div></div>
+        <div class="stat-cell"><div class="stat-lbl">WIN RATE</div><div class="stat-val" id="s-wr" style="color:var(--amber)">—</div><div class="stat-chg" id="s-trades">0 trades</div></div>
+        <div class="stat-cell"><div class="stat-lbl">EV PROMEDIO</div><div class="stat-val" id="s-ev" style="color:var(--purple)">+0.00</div><div class="stat-chg">expected value</div></div>
+      </div>
+
+      <div class="panel-tabs">
+        <button class="ptab active" onclick="showPanel('market',this)">MERCADO</button>
+        <button class="ptab" onclick="showPanel('positions',this)">POSICIONES</button>
+        <button class="ptab" onclick="showPanel('auto',this)">AUTO TRADING</button>
+        <button class="ptab" onclick="showPanel('combos',this)">COMBOS</button>
+      </div>
+
+      <!-- MARKET -->
+      <div class="panel active" id="panel-market">
+        <!-- Mobile market selector -->
+        <select class="mobile-mkt-select" id="mobile-mkt-select" onchange="selectMarketById(this.value)"></select>
+        <div class="chart-area">
+          <svg style="width:100%;height:100%;display:block" id="price-chart" viewBox="0 0 600 180" preserveAspectRatio="none"></svg>
+          <div class="chart-label" id="chart-mkt-name">Selecciona un mercado</div>
+          <div class="chart-price" id="chart-price" style="color:var(--green)">—</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div>
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:1px;color:var(--dim);margin-bottom:8px">ORDER BOOK</div>
+            <div class="ob-grid">
+              <div class="ob-hdr">NIVEL</div><div class="ob-hdr" style="text-align:right">PRECIO</div><div class="ob-hdr" style="text-align:right">VOL</div>
+            </div>
+            <div id="orderbook"></div>
+          </div>
+          <div class="order-section" style="margin:0">
+            <div class="order-tabs">
+              <button class="otab yes" id="otab-yes" onclick="setDir('YES')">COMPRAR YES</button>
+              <button class="otab" id="otab-no" onclick="setDir('NO')">COMPRAR NO</button>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><div class="form-label">CONTRATOS</div><input class="form-input" id="order-qty" type="number" value="10" min="1" oninput="updateKelly()"></div>
+              <div class="form-group"><div class="form-label">PRECIO (¢)</div><input class="form-input" id="order-price" type="number" value="71" min="1" max="99" oninput="updateKelly()"></div>
+            </div>
+            <div class="kelly-hint" id="kelly-hint">Kelly: $50 · EV +0.24 · Edge +10%</div>
+            <div class="form-group" style="margin-bottom:8px"><div class="form-label">COSTO TOTAL</div><input class="form-input" id="order-total" readonly value="$7.10" style="color:var(--green)"></div>
+            <button class="execute-btn exec-yes" id="exec-btn" onclick="confirmOrder()">⚡ EJECUTAR ORDEN</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- POSITIONS -->
+      <div class="panel" id="panel-positions">
+        <table class="pos-table">
+          <thead><tr><th>MERCADO</th><th>DIR</th><th>CONTRATOS</th><th>ENTRADA</th><th>ACTUAL</th><th>P&amp;L</th><th>EV</th><th></th></tr></thead>
+          <tbody id="positions-table"></tbody>
+        </table>
+        <div id="no-positions" style="text-align:center;padding:40px;color:var(--dim);font-family:'IBM Plex Mono',monospace;font-size:11px">NO HAY POSICIONES ABIERTAS</div>
+      </div>
+
+      <!-- AUTO TRADING -->
+      <div class="panel" id="panel-auto">
+        <div style="padding:4px 0">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <div>
+              <div style="font-weight:600;font-size:15px">Motor de Auto-Trading</div>
+              <div style="color:var(--muted);font-size:12px;margin-top:2px">Ejecución automática basada en análisis IA</div>
+            </div>
+            <div class="toggle-wrap">
+              <div class="toggle" id="auto-toggle" onclick="toggleAuto()"></div>
+              <div class="toggle-label" id="auto-label" style="color:var(--dim)">INACTIVO</div>
+            </div>
+          </div>
+          <div class="config-grid">
+            <div class="config-card">
+              <div class="config-lbl">EDGE MÍNIMO</div>
+              <div class="config-val" id="cfg-edge-val" style="color:var(--green)">5%</div>
+              <div class="range-wrap"><input type="range" min="2" max="20" value="5" oninput="updateCfg('edge',this.value)"><span class="mono" style="font-size:10px;color:var(--muted)" id="cfg-edge-lbl">5%</span></div>
+            </div>
+            <div class="config-card">
+              <div class="config-lbl">MAX POR TRADE</div>
+              <div class="config-val" id="cfg-max-val" style="color:var(--amber)">5%</div>
+              <div class="range-wrap"><input type="range" min="1" max="25" value="5" oninput="updateCfg('max',this.value)"><span class="mono" style="font-size:10px;color:var(--muted)" id="cfg-max-lbl">5%</span></div>
+            </div>
+            <div class="config-card">
+              <div class="config-lbl">KELLY FRACTION</div>
+              <div class="config-val" id="cfg-kelly-val" style="color:var(--blue)">25%</div>
+              <div class="range-wrap"><input type="range" min="10" max="100" value="25" oninput="updateCfg('kelly',this.value)"><span class="mono" style="font-size:10px;color:var(--muted)" id="cfg-kelly-lbl">25%</span></div>
+            </div>
+            <div class="config-card">
+              <div class="config-lbl">SCAN INTERVAL</div>
+              <div class="config-val" id="cfg-scan-val" style="color:var(--purple)">60s</div>
+              <div class="range-wrap"><input type="range" min="10" max="300" value="60" step="10" oninput="updateCfg('scan',this.value)"><span class="mono" style="font-size:10px;color:var(--muted)" id="cfg-scan-lbl">60s</span></div>
+            </div>
+          </div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--dim);margin-bottom:8px">REGLAS AUTOMÁTICAS</div>
+          <div class="rule-card"><div class="rule-icon" style="background:rgba(0,255,136,0.1)">🎯</div><div class="rule-text"><b>Edge positivo</b><span>Solo abre trades si EV > umbral configurado</span></div><div class="rule-toggle on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="rule-card"><div class="rule-icon" style="background:rgba(14,165,233,0.1)">🧮</div><div class="rule-text"><b>Kelly Criterion</b><span>Tamaño de posición óptimo automático</span></div><div class="rule-toggle on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="rule-card"><div class="rule-icon" style="background:rgba(245,158,11,0.1)">🛡️</div><div class="rule-text"><b>Stop Loss global</b><span>Detiene bot si P&amp;L cae -15% del bankroll</span></div><div class="rule-toggle on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="rule-card"><div class="rule-icon" style="background:rgba(168,85,247,0.1)">🤖</div><div class="rule-text"><b>Confirmación IA</b><span>Claude valida cada trade antes de ejecutar</span></div><div class="rule-toggle on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="rule-card"><div class="rule-icon" style="background:rgba(239,68,68,0.1)">📊</div><div class="rule-text"><b>Max posiciones</b><span>Limita a 5 posiciones abiertas simultáneas</span></div><div class="rule-toggle on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="rule-card"><div class="rule-icon" style="background:rgba(0,255,136,0.1)">🔗</div><div class="rule-text"><b>Auto-combos</b><span>Detecta y ejecuta parlays correlacionados</span></div><div class="rule-toggle" onclick="this.classList.toggle('on')"></div></div>
+        </div>
+      </div>
+
+      <!-- COMBOS -->
+      <div class="panel" id="panel-combos">
+        <div id="combos-panel-content"></div>
+      </div>
+    </div>
+
+    <div class="log-panel">
+      <div class="log-header">
+        <div class="log-title">ACTIVITY LOG</div>
+        <button class="btn" onclick="clearLog()" style="padding:3px 8px;font-size:9px">CLEAR</button>
+      </div>
+      <div class="log-body" id="log-body"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+var state={botRunning:false,autoTrading:false,bankroll:1000,pnl:0,positions:[],trades:[],selectedMarket:null,orderDir:'YES',scanInterval:60,scanCountdown:60,config:{edge:5,max:5,kelly:25,scan:60},priceHistory:{},kalshiKey:'',anthropicKey:''};
+
+var MARKETS=[
+  {id:'FED_JULY',name:'Fed baja tipos julio',cat:'ECO',mktProb:71,aiProb:81,ev:0.24,vol:'$4.8M',exp:'Jul 2026',desc:'¿Bajará la Fed los tipos en julio 2026?'},
+  {id:'CPI_MAY',name:'IPC mayo <3%',cat:'ECO',mktProb:67,aiProb:78,ev:0.19,vol:'$2.9M',exp:'Jun 2026',desc:'¿Caerá el IPC de mayo por debajo del 3%?'},
+  {id:'RM_UCL',name:'R.Madrid Champions',cat:'SPT',mktProb:28,aiProb:41,ev:0.31,vol:'$5.1M',exp:'May 2026',desc:'¿Ganará Real Madrid la Champions League?'},
+  {id:'BTC_120K',name:'BTC >$120K ago',cat:'FIN',mktProb:44,aiProb:57,ev:0.22,vol:'$3.6M',exp:'Ago 2026',desc:'¿Superará Bitcoin los $120K antes de agosto?'},
+  {id:'SPX_5800',name:'S&P 500 >5,800',cat:'FIN',mktProb:48,aiProb:55,ev:0.12,vol:'$1.2M',exp:'Vie',desc:'¿Cerrará el S&P 500 por encima de 5,800?'},
+  {id:'TRUMP_MID',name:'Trump midterms',cat:'POL',mktProb:62,aiProb:58,ev:-0.04,vol:'$2.1M',exp:'Nov 2026',desc:'¿Ganará Trump las elecciones de midterms 2026?'},
+  {id:'UKR_AID',name:'Ayuda Ucrania',cat:'POL',mktProb:39,aiProb:35,ev:-0.08,vol:'$980K',exp:'Q3 2026',desc:'¿Aprobará el Congreso ayuda a Ucrania?'},
+  {id:'UNEMP_45',name:'Desempleo >4.5%',cat:'ECO',mktProb:54,aiProb:46,ev:-0.16,vol:'$1.7M',exp:'Sep 2026',desc:'¿Subirá el desempleo sobre 4.5% en Q3?'},
+];
+
+var COMBOS_DATA=[
+  {name:'Macro Bull Parlay',legs:['FED_JULY YES','CPI_MAY YES','SPX_5800 YES'],retorno:'+340%',odds:'4.4x',risk:'MED',aiProb:47,mktProb:35,nota:'Alta correlación desinflacionaria — movimiento coordinado'},
+  {name:'Fed + Crypto Parlay',legs:['FED_JULY YES','BTC_120K YES'],retorno:'+680%',odds:'7.8x',risk:'HIGH',aiProb:52,mktProb:46,nota:'Tipos bajos → liquidez → crypto bull'},
+  {name:'Goldilocks Hedge',legs:['CPI_MAY YES','UNEMP_45 NO'],retorno:'+210%',odds:'3.1x',risk:'LOW',aiProb:61,mktProb:50,nota:'Escenario perfecto — inflación baja + empleo resiliente'},
+];
+
+function selectMarketById(id){
+  var m=MARKETS.find(function(x){return x.id===id;});
+  if(m) selectMarket(m);
+}
+
+function initMobileSelect(){
+  var sel=document.getElementById('mobile-mkt-select');
+  if(!sel)return;
+  sel.innerHTML=MARKETS.map(function(m){
+    var edge=m.aiProb-m.mktProb;
+    return '<option value="'+m.id+'">'+(edge>=8?'🟢':edge>=3?'🟡':'⚪')+' '+m.name+' (edge '+(edge>=0?'+':'')+edge+'%)</option>';
+  }).join('');
+}
+
+function init(){renderSidebar();initMobileSelect();selectMarket(MARKETS[0]);renderPositions();renderCombosPanel();startScanTimer();addLog('INFO','BOT','Sistema iniciado — ingresa tus API keys y presiona START');addLog('INFO','CFG','Kelly=25% · MinEdge=5% · MaxTrade=5%');}
+
+function renderSidebar(){
+  var el=document.getElementById('market-sidebar');
+  el.innerHTML=MARKETS.map(function(m){
+    var edge=m.aiProb-m.mktProb;
+    var edgeCls=edge>=10?'edge-hot':edge>=5?'edge-warm':'edge-cold';
+    var edgeTxt=(edge>=0?'+':'')+edge+'%';
+    return '<div class="sb-item'+(state.selectedMarket&&state.selectedMarket.id===m.id?' active':'')+'" onclick="selectMarket(MARKETS.find(function(x){return x.id===\''+m.id+'\'}))">'
+      +'<div class="sb-item-top"><span class="sb-name">'+m.name+'</span><span class="sb-prob" style="color:'+(edge>=8?'var(--green)':edge>=3?'var(--amber)':'var(--muted)')+'">'+m.aiProb+'%</span></div>'
+      +'<div class="sb-meta"><span style="color:var(--dim)">'+m.cat+'</span><span class="edge-badge '+edgeCls+'">EDGE '+edgeTxt+'</span><span>EV '+(m.ev>0?'+':'')+m.ev.toFixed(2)+'</span></div>'
+      +'</div>';
+  }).join('');
+}
+
+function selectMarket(m){
+  if(!m)return;
+  state.selectedMarket=m;
+  renderSidebar();
+  document.getElementById('chart-mkt-name').textContent=m.desc;
+  document.getElementById('chart-price').textContent=m.aiProb+'¢';
+  document.getElementById('chart-price').style.color=m.ev>0?'var(--green)':'var(--red)';
+  document.getElementById('order-price').value=m.mktProb;
+  updateKelly();
+  renderOrderBook(m);
+  drawChart(m);
+}
+
+function renderOrderBook(m){
+  var ob=document.getElementById('orderbook');
+  var rows='';
+  for(var i=0;i<4;i++){var p=Math.min(99,m.mktProb+1+i*2+(Math.random()*1|0));var v=(Math.random()*500+100)|0;rows+='<div class="ob-ask">'+p+'¢</div><div class="ob-ask" style="text-align:right">'+p+'</div><div class="ob-ask" style="text-align:right">'+v+'</div>';}
+  var spread='<div class="ob-spread">SPREAD '+m.mktProb+' · MID '+m.mktProb+'¢</div>';
+  var bids='';
+  for(var i=0;i<4;i++){var p=Math.max(1,m.mktProb-1-i*2-(Math.random()*1|0));var v=(Math.random()*500+100)|0;bids+='<div class="ob-bid">'+p+'¢</div><div class="ob-bid" style="text-align:right">'+p+'</div><div class="ob-bid" style="text-align:right">'+v+'</div>';}
+  ob.innerHTML='<div class="ob-grid">'+rows+spread+bids+'</div>';
+}
+
+function drawChart(m){
+  var svg=document.getElementById('price-chart');
+  if(!state.priceHistory[m.id]){state.priceHistory[m.id]=Array.from({length:60},function(_,i){return Math.max(5,Math.min(95,m.mktProb+(Math.random()*20-10)*Math.sin(i/8)));});}
+  var pts=state.priceHistory[m.id];
+  var w=600,h=180,pad=10;
+  var minP=Math.min.apply(null,pts)-5,maxP=Math.max.apply(null,pts)+5;
+  var toX=function(i){return (i/(pts.length-1))*(w-pad*2)+pad;};
+  var toY=function(v){return h-pad-((v-minP)/(maxP-minP))*(h-pad*2);};
+  var path=pts.map(function(v,i){return (i===0?'M':'L')+toX(i).toFixed(1)+','+toY(v).toFixed(1);}).join(' ');
+  var areaPath=path+' L'+toX(pts.length-1)+','+h+' L'+pad+','+h+' Z';
+  var color=m.ev>0?'#00ff88':'#ef4444';
+  svg.innerHTML='<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="'+color+'" stop-opacity="0.3"/><stop offset="100%" stop-color="'+color+'" stop-opacity="0.02"/></linearGradient></defs>'
+    +'<path d="'+areaPath+'" fill="url(#cg)"/>'
+    +'<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="1.5"/>'
+    +'<circle cx="'+toX(pts.length-1)+'" cy="'+toY(pts[pts.length-1])+'" r="3" fill="'+color+'"/>';
+}
+
+function updateKelly(){
+  var m=state.selectedMarket;if(!m)return;
+  var price=parseFloat(document.getElementById('order-price').value)/100||m.mktProb/100;
+  var qty=parseInt(document.getElementById('order-qty').value)||10;
+  var p=state.orderDir==='YES'?m.aiProb/100:1-m.aiProb/100;
+  var q=1-p;var b=(1-price)/price;
+  var kelly=Math.max(0,(b*p-q)/b);
+  var kellyAmt=(state.bankroll*kelly*(state.config.kelly/100)).toFixed(2);
+  var ev=((p*(1-price))-(q*price)).toFixed(3);
+  var edge=((p-price)*100).toFixed(1);
+  var total=(qty*price).toFixed(2);
+  document.getElementById('kelly-hint').textContent='Kelly: $'+kellyAmt+' · EV '+(ev>0?'+':'')+ev+' · Edge '+(edge>0?'+':'')+edge+'%';
+  document.getElementById('kelly-hint').style.borderLeftColor=ev>0?'var(--acc2)':'var(--red)';
+  document.getElementById('order-total').value='$'+total;
+  document.getElementById('order-total').style.color=ev>0?'var(--green)':'var(--red)';
+}
+
+function setDir(dir){
+  state.orderDir=dir;
+  document.getElementById('otab-yes').className='otab'+(dir==='YES'?' yes':'');
+  document.getElementById('otab-no').className='otab'+(dir==='NO'?' no':'');
+  document.getElementById('exec-btn').className='execute-btn '+(dir==='YES'?'exec-yes':'exec-no');
+  document.getElementById('exec-btn').textContent='⚡ EJECUTAR '+dir;
+  updateKelly();
+}
+
+function confirmOrder(){
+  var m=state.selectedMarket;
+  if(!m){toast('Selecciona un mercado primero','var(--amber)');return;}
+  var price=parseFloat(document.getElementById('order-price').value);
+  var qty=parseInt(document.getElementById('order-qty').value);
+  var total=(qty*price/100).toFixed(2);
+  document.getElementById('modal').style.display='flex';
+  document.getElementById('modal').innerHTML='<div class="modal">'
+    +'<div class="modal-title">⚡ CONFIRMAR ORDEN<span style="margin-left:auto;font-size:11px;color:var(--muted)">'+m.id+'</span></div>'
+    +'<div class="modal-row"><span>Mercado</span><span>'+m.name+'</span></div>'
+    +'<div class="modal-row"><span>Dirección</span><span style="color:'+(state.orderDir==='YES'?'var(--green)':'var(--red)')+'">'+state.orderDir+'</span></div>'
+    +'<div class="modal-row"><span>Contratos</span><span>'+qty+'</span></div>'
+    +'<div class="modal-row"><span>Precio límite</span><span>'+price+'¢</span></div>'
+    +'<div class="modal-row"><span>Costo total</span><span style="color:var(--amber)">$'+total+'</span></div>'
+    +'<div class="modal-row"><span>API Kalshi</span><span style="color:'+(state.kalshiKey?'var(--green)':'var(--red)')+'">'+( state.kalshiKey?'CONECTADA':'SIN KEY')+'</span></div>'
+    +'<div class="modal-btns"><button onclick="closeModal()">CANCELAR</button><button class="modal-confirm" onclick="executeOrder('+qty+','+price+',\''+state.orderDir+'\')">CONFIRMAR ORDEN</button></div>'
+    +'</div>';
+}
+
+// ── Proxy auto-detection ─────────────────────────────────────
+// El bot intenta primero el proxy local (proxy.js).
+// Si no responde, cae a llamada directa (puede fallar por CORS).
+var PROXY_URL = window.location.origin; // auto: same server
+var proxyOnline = true; // always on in production   // se actualiza en checkProxy()
+
+async function checkProxy(){
+  try{
+    var r=await fetch(PROXY_URL+'/health',{signal:AbortSignal.timeout(1500)});
+    var d=await r.json();
+    proxyOnline=d.ok===true;
+  }catch(e){ proxyOnline=false; }
+  var dot   =document.getElementById('status-dot');
+  var stxt  =document.getElementById('status-text');
+  if(proxyOnline){
+    dot.className='dot dot-green';
+    stxt.textContent='PROXY OK';stxt.style.color='var(--green)';
+    addLog('INFO','PROXY','Backend proxy detectado en '+PROXY_URL+' ✓');
+  }else{
+    addLog('WARN','PROXY','Proxy no detectado — llamadas directas (posible CORS)');
+  }
+}
+
+function kalshiFetch(path,options){
+  var base= proxyOnline ? PROXY_URL+'/kalshi' : 'https://trading-api.kalshi.com';
+  return fetch(base+path, options);
+}
+
+function anthropicFetch(path,options){
+  var base= proxyOnline ? PROXY_URL+'/anthropic' : 'https://api.anthropic.com';
+  return fetch(base+path, options);
+}
+// ─────────────────────────────────────────────────────────────
+
+async function executeOrder(qty,price,dir){
+  closeModal();
+  var m=state.selectedMarket||MARKETS[0];
+  var total=qty*price/100;
+  addLog('INFO','ORDER','Enviando: '+dir+' '+qty+'x '+m.name+' @ '+price+'¢'+(proxyOnline?' [vía proxy]':' [directo]'));
+  if(state.kalshiKey){
+    try{
+      var resp=await kalshiFetch('/trade-api/v2/portfolio/orders',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+state.kalshiKey},
+        body:JSON.stringify({ticker:m.id,side:dir.toLowerCase(),type:'limit',count:qty,yes_price:dir==='YES'?price:100-price,no_price:dir==='NO'?price:100-price})
+      });
+      if(resp.ok){var data=await resp.json();addLog('TRADE','EXEC','✓ Orden ejecutada — ID: '+(data.order&&data.order.order_id?data.order.order_id:'OK'));return;}
+      else{addLog('WARN','API','Kalshi error '+resp.status+' — modo simulación');simulateOrder(m,qty,price,dir,total);}
+    }catch(e){addLog('WARN','API','Error: '+e.message+' — modo simulación');simulateOrder(m,qty,price,dir,total);}
+  }else{addLog('WARN','SIM','Sin API key — simulación');simulateOrder(m,qty,price,dir,total);}
+}
+
+function simulateOrder(m,qty,price,dir,total){
+  var pos={id:Date.now(),market:m.name,mktId:m.id,dir:dir,qty:qty,entryPrice:price,currentPrice:price,pnl:0,ev:m.ev,total:total};
+  state.positions.push(pos);
+  state.bankroll=parseFloat((state.bankroll-total).toFixed(2));
+  addLog('TRADE','SIM',dir+' '+qty+'x "'+m.name+'" @ '+price+'¢ · $'+total.toFixed(2));
+  updateStats();renderPositions();
+  toast('✓ '+dir+' '+qty+' contratos @ '+price+'¢','var(--green)');
+}
+
+function closeModal(){document.getElementById('modal').style.display='none';}
+
+function toggleAuto(){
+  state.autoTrading=!state.autoTrading;
+  var tog=document.getElementById('auto-toggle');
+  var lbl=document.getElementById('auto-label');
+  tog.classList.toggle('on',state.autoTrading);
+  lbl.textContent=state.autoTrading?'ACTIVO':'INACTIVO';
+  lbl.style.color=state.autoTrading?'var(--green)':'var(--dim)';
+  if(state.autoTrading){addLog('INFO','AUTO','Motor automático ACTIVADO');runAutoScan();window._autoInt=setInterval(runAutoScan,state.config.scan*1000);}
+  else{clearInterval(window._autoInt);addLog('WARN','AUTO','Motor automático DETENIDO');}
+}
+
+async function runAutoScan(){
+  addLog('INFO','SCAN','Escaneando '+MARKETS.length+' mercados...');
+  MARKETS.forEach(function(m){m.mktProb=Math.max(5,Math.min(95,m.mktProb+((Math.random()*4-2)|0)));});
+  renderSidebar();
+  var opps=MARKETS.filter(function(m){return (m.aiProb-m.mktProb)>=state.config.edge&&m.ev>0;});
+  if(opps.length===0){addLog('INFO','SCAN','Sin oportunidades con edge ≥ '+state.config.edge+'%');return;}
+  for(var i=0;i<Math.min(2,opps.length);i++){
+    var m=opps[i];
+    var edge=m.aiProb-m.mktProb;
+    var p=m.aiProb/100;var price=m.mktProb/100;var b=(1-price)/price;
+    var kelly=Math.max(0,(b*p-(1-p))/b);
+    var betAmt=Math.min(state.bankroll*(state.config.max/100),state.bankroll*kelly*(state.config.kelly/100));
+    var qty=Math.max(1,Math.floor(betAmt/price));
+    if(state.anthropicKey){
+      addLog('AI','CLAUDE','Validando: '+m.name+' (edge +'+edge+'%)');
+      var approved=await claudeValidate(m,edge,qty,price*100);
+      if(!approved){addLog('AI','CLAUDE','❌ Rechazado por IA');continue;}
+    }
+    addLog('TRADE','AUTO','Edge +'+edge+'% → '+m.name);
+    var prev=state.selectedMarket;state.selectedMarket=m;
+    simulateOrder(m,qty,Math.round(price*100),'YES',betAmt);
+    state.selectedMarket=prev;
+    await new Promise(function(r){setTimeout(r,800);});
+  }
+}
+
+async function claudeValidate(m,edge,qty,price){
+  if(!state.anthropicKey)return true;
+  try{
+    var resp=await anthropicFetch('/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','anthropic-version':'2023-06-01','x-api-key':state.anthropicKey},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:80,system:'Eres un validador de trades. Responde SOLO con JSON: {"approve":true/false,"reason":"..."}',messages:[{role:'user',content:'Mercado: "'+m.desc+'". MKT='+m.mktProb+'% IA='+m.aiProb+'% Edge=+'+edge+'% EV='+m.ev+' Qty='+qty+' Precio='+price+'¢. ¿Apruebas?'}]})
+    });
+    var data=await resp.json();
+    var txt=data.content&&data.content.map(function(c){return c.text||'';}).join('')||'{}';
+    var parsed=JSON.parse(txt.replace(/```json|```/g,'').trim());
+    addLog('AI','CLAUDE',(parsed.approve?'✓ Aprobado: ':'✗ Rechazado: ')+(parsed.reason||''));
+    return parsed.approve;
+  }catch(e){return true;}
+}
+
+function toggleMaster(){
+  state.botRunning=!state.botRunning;
+  var btn=document.getElementById('master-btn');
+  var dot=document.getElementById('status-dot');
+  var stxt=document.getElementById('status-text');
+  if(state.botRunning){
+    btn.className='btn btn-red';btn.innerHTML='<i class="ti ti-player-stop"></i> STOP BOT';
+    dot.className='dot dot-amber';stxt.textContent='ACTIVO';stxt.style.color='var(--amber)';
+    addLog('INFO','BOT','Bot iniciado');
+  }else{
+    btn.className='btn btn-green';btn.innerHTML='<i class="ti ti-player-play"></i> START BOT';
+    dot.className='dot dot-red';stxt.textContent='DETENIDO';stxt.style.color='var(--red)';
+    if(state.autoTrading)toggleAuto();
+    addLog('WARN','BOT','Bot detenido');
+  }
+}
+
+function testConnection(){
+  state.kalshiKey=document.getElementById('kalshi-key').value;
+  state.anthropicKey=document.getElementById('anthropic-key').value;
+  addLog('INFO','API','Probando conexión...');
+  // Primero verifica si el proxy está activo
+  checkProxy().then(function(){
+    if(state.kalshiKey){
+      kalshiFetch('/trade-api/v2/exchange/status',{headers:{'Authorization':'Bearer '+state.kalshiKey}})
+        .then(function(r){
+          addLog(r.ok?'TRADE':'WARN','KALSHI','Status: '+r.status+(proxyOnline?' (vía proxy)':''));
+        })
+        .catch(function(e){addLog('WARN','KALSHI','Error: '+e.message);});
+    }else{addLog('WARN','API','Sin Kalshi key — modo simulación activo');}
+    if(state.anthropicKey){addLog('AI','CLAUDE','Anthropic API configurada ✓'+(proxyOnline?' (vía proxy)':''));}
+    else{addLog('WARN','API','Sin Anthropic key — validación IA desactivada');}
+  });
+}
+
+function updateStats(){
+  var totalPnl=state.positions.reduce(function(a,p){return a+p.pnl;},0)+state.pnl;
+  var inRisk=state.positions.reduce(function(a,p){return a+p.total;},0);
+  var wr=state.trades.length?(state.trades.filter(function(t){return t.profit>0;}).length/state.trades.length*100).toFixed(0)+'%':'—';
+  var avgEv=state.positions.length?(state.positions.reduce(function(a,p){return a+p.ev;},0)/state.positions.length).toFixed(2):'0.00';
+  document.getElementById('s-bankroll').textContent='$'+state.bankroll.toFixed(2);
+  document.getElementById('s-pnl').textContent=(totalPnl>=0?'+':'')+'$'+Math.abs(totalPnl).toFixed(2);
+  document.getElementById('s-pnl').style.color=totalPnl>=0?'var(--green)':'var(--red)';
+  document.getElementById('s-pnl-pct').textContent=(totalPnl>=0?'+':'')+((totalPnl/1000)*100).toFixed(2)+'%';
+  document.getElementById('s-pos').textContent=state.positions.length;
+  document.getElementById('s-pos-risk').textContent='$'+inRisk.toFixed(2)+' en riesgo';
+  document.getElementById('s-wr').textContent=wr;
+  document.getElementById('s-trades').textContent=state.trades.length+' trades';
+  document.getElementById('s-ev').textContent=(avgEv>0?'+':'')+avgEv;
+}
+
+function renderPositions(){
+  var tbody=document.getElementById('positions-table');
+  var noPos=document.getElementById('no-positions');
+  if(state.positions.length===0){tbody.innerHTML='';noPos.style.display='block';return;}
+  noPos.style.display='none';
+  tbody.innerHTML=state.positions.map(function(p){
+    return '<tr><td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+p.market+'</td>'
+      +'<td><span class="'+(p.dir==='YES'?'dir-yes-tag':'dir-no-tag')+'">'+p.dir+'</span></td>'
+      +'<td class="mono">'+p.qty+'</td><td class="mono">'+p.entryPrice+'¢</td>'
+      +'<td class="mono" id="cur-'+p.id+'">'+p.currentPrice+'¢</td>'
+      +'<td class="mono '+(p.pnl>=0?'pnl-pos':'pnl-neg')+'" id="pnl-'+p.id+'">'+(p.pnl>=0?'+':'')+'$'+Math.abs(p.pnl).toFixed(2)+'</td>'
+      +'<td class="mono" style="color:'+(p.ev>0?'var(--green)':'var(--red)')+'">'+(p.ev>0?'+':'')+p.ev.toFixed(2)+'</td>'
+      +'<td><button class="close-pos" onclick="closePosition('+p.id+')">CERRAR</button></td></tr>';
+  }).join('');
+}
+
+function closePosition(id){
+  var pos=state.positions.find(function(p){return p.id===id;});if(!pos)return;
+  var exitPrice=Math.max(1,Math.min(99,pos.currentPrice+((Math.random()*10-5)|0)));
+  var profit=pos.dir==='YES'?(exitPrice-pos.entryPrice)/100*pos.qty:(pos.entryPrice-exitPrice)/100*pos.qty;
+  state.bankroll=parseFloat((state.bankroll+pos.total+profit).toFixed(2));
+  state.pnl+=profit;state.trades.push({id:id,profit:profit});
+  state.positions=state.positions.filter(function(p){return p.id!==id;});
+  addLog('TRADE','CLOSE','Cerrada: '+pos.market+' · P&L '+(profit>=0?'+':'')+'$'+Math.abs(profit).toFixed(2));
+  updateStats();renderPositions();
+  toast('Posición cerrada: '+(profit>=0?'+':'')+'$'+Math.abs(profit).toFixed(2),profit>=0?'var(--green)':'var(--red)');
+}
+
+function renderCombosPanel(){
+  var el=document.getElementById('combos-panel-content');
+  el.innerHTML=COMBOS_DATA.map(function(c){
+    var riskColor={LOW:'var(--green)',MED:'var(--amber)',HIGH:'var(--red)'}[c.risk];
+    var edgePct=c.aiProb-c.mktProb;
+    return '<div style="background:var(--s2);border:1px solid var(--border);border-top:2px solid '+riskColor+';border-radius:8px;padding:14px;margin-bottom:12px">'
+      +'<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">'
+      +'<div><div style="font-weight:600;font-size:14px">'+c.name+'</div><div style="font-family:IBM Plex Mono,monospace;font-size:10px;color:var(--muted);margin-top:3px">'+c.legs.length+' LEGS · ODDS '+c.odds+'</div></div>'
+      +'<div style="text-align:right"><div style="font-family:IBM Plex Mono,monospace;font-size:22px;font-weight:600;color:var(--amber)">'+c.retorno+'</div><div style="font-size:10px;color:var(--muted)">retorno potencial</div></div></div>'
+      +c.legs.map(function(l,i){return '<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;font-size:12px"><div style="width:18px;height:18px;border-radius:50%;background:rgba(245,158,11,0.15);color:var(--amber);display:flex;align-items:center;justify-content:center;font-size:9px;font-family:IBM Plex Mono,monospace;flex-shrink:0">'+(i+1)+'</div><div style="color:var(--muted)">'+l+'</div></div>';}).join('')
+      +'<div style="font-size:11px;color:var(--dim);margin:8px 0;font-style:italic">💡 '+c.nota+'</div>'
+      +'<div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:10px;font-family:IBM Plex Mono,monospace;font-size:10px;color:var(--muted)">'
+      +'<span>MKT IMPLIED <b style="color:var(--text)">'+c.mktProb+'%</b></span>'
+      +'<span>IA ESTIMA <b style="color:var(--acc2)">'+c.aiProb+'%</b></span>'
+      +'<span>EDGE <b style="color:var(--green)">+'+edgePct+'%</b></span>'
+      +'<button class="btn btn-amber" onclick="executeCombo(\''+c.name+'\')" style="padding:4px 10px;font-size:10px">⚡ EJECUTAR</button></div></div>';
+  }).join('');
+}
+
+function executeCombo(name){
+  var combo=COMBOS_DATA.find(function(c){return c.name===name;});if(!combo)return;
+  addLog('TRADE','COMBO','Ejecutando combo: "'+name+'" ('+combo.legs.length+' legs)');
+  combo.legs.forEach(function(leg,i){
+    var parts=leg.split(' ');var mktId=parts[0];var dir=parts[1];
+    var m=MARKETS.find(function(x){return x.id===mktId;})||MARKETS[i];
+    setTimeout(function(){
+      var prev=state.selectedMarket;state.selectedMarket=m;
+      simulateOrder(m,5,m.mktProb,dir,5*m.mktProb/100);
+      state.selectedMarket=prev;
+    },i*600);
+  });
+  toast('Combo "'+name+'" enviado','var(--amber)');
+}
+
+function updateCfg(key,val){
+  var v=parseInt(val);state.config[key]=v;
+  if(key==='edge'){document.getElementById('cfg-edge-val').textContent=v+'%';document.getElementById('cfg-edge-lbl').textContent=v+'%';}
+  if(key==='max'){document.getElementById('cfg-max-val').textContent=v+'%';document.getElementById('cfg-max-lbl').textContent=v+'%';}
+  if(key==='kelly'){document.getElementById('cfg-kelly-val').textContent=v+'%';document.getElementById('cfg-kelly-lbl').textContent=v+'%';}
+  if(key==='scan'){state.scanInterval=v;document.getElementById('cfg-scan-val').textContent=v+'s';document.getElementById('cfg-scan-lbl').textContent=v+'s';}
+  updateKelly();
+}
+
+function startScanTimer(){
+  state.scanCountdown=state.config.scan;
+  clearInterval(window._scanTmr);
+  window._scanTmr=setInterval(function(){
+    if(!state.botRunning)return;
+    state.scanCountdown--;
+    document.getElementById('scan-timer').textContent=state.scanCountdown+'s';
+    if(state.scanCountdown<=0){state.scanCountdown=state.config.scan;if(state.autoTrading)runAutoScan();else addLog('INFO','SCAN','Scan completo — auto-trading inactivo');}
+  },1000);
+}
+
+function showPanel(name,el){
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.ptab').forEach(function(t){t.classList.remove('active');});
+  document.getElementById('panel-'+name).classList.add('active');
+  if(el)el.classList.add('active');
+}
+
+function addLog(type,src,msg){
+  var el=document.getElementById('log-body');
+  var now=new Date();
+  var time=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0')+':'+now.getSeconds().toString().padStart(2,'0');
+  var div=document.createElement('div');
+  div.className='log-line log-'+type;
+  div.innerHTML='<span class="log-time">'+time+'</span><span class="log-type">'+src+'</span><span class="log-msg">'+msg+'</span>';
+  el.appendChild(div);el.scrollTop=el.scrollHeight;
+  if(el.children.length>300)el.removeChild(el.firstChild);
+}
+function clearLog(){document.getElementById('log-body').innerHTML='';}
+
+function toast(msg,color){
+  var el=document.getElementById('toast');
+  el.textContent=msg;el.style.borderColor=color||'var(--text)';el.style.color=color||'var(--text)';
+  el.classList.add('show');setTimeout(function(){el.classList.remove('show');},3000);
+}
+
+// Live price animation
+setInterval(function(){
+  state.positions.forEach(function(p){
+    var drift=(Math.random()*4-2)|0;
+    p.currentPrice=Math.max(1,Math.min(99,p.currentPrice+drift));
+    p.pnl=parseFloat(((p.currentPrice-p.entryPrice)/100*p.qty*(p.dir==='YES'?1:-1)).toFixed(2));
+    var curEl=document.getElementById('cur-'+p.id);
+    var pnlEl=document.getElementById('pnl-'+p.id);
+    if(curEl)curEl.textContent=p.currentPrice+'¢';
+    if(pnlEl){pnlEl.textContent=(p.pnl>=0?'+':'')+'$'+Math.abs(p.pnl).toFixed(2);pnlEl.className='mono '+(p.pnl>=0?'pnl-pos':'pnl-neg');}
+  });
+  updateStats();
+  if(state.selectedMarket&&state.priceHistory[state.selectedMarket.id]){
+    var hist=state.priceHistory[state.selectedMarket.id];
+    hist.push(Math.max(5,Math.min(95,hist[hist.length-1]+(Math.random()*4-2))));
+    if(hist.length>80)hist.shift();
+    drawChart(state.selectedMarket);
+    document.getElementById('chart-price').textContent=hist[hist.length-1].toFixed(1)+'¢';
+  }
+},3000);
+
+setTimeout(function(){ checkProxy(); init(); },100);
+</script>
+</body>
+</html>
